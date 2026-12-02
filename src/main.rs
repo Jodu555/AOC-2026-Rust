@@ -1,35 +1,57 @@
-use std::{collections::HashMap, dbg, fs::read_to_string};
+use std::{assert_eq, collections::HashMap, dbg, fs::read_to_string, println};
 
 fn main() {
     let input = read_to_string("input.txt").unwrap();
-    let lines = input.lines();
 
-    let mut map = HashMap::new();
+    assert_eq!(part1("obbvb"), 16);
+    assert_eq!(part1("roygbv"), 11);
+    assert_eq!(part1("vbgyor"), 30);
+    assert_eq!(part1("vvvvvv"), 35);
+    println!("Part 1: {}", part1(&input));
+}
 
-    for line in lines.clone() {
-        if map.contains_key(line) {
-            let count = map.get_mut(line).unwrap();
-            *count += 1;
-        } else {
-            map.insert(line, 1);
+/**
+ * roygbvroygbvroygbvroygbvroygbvroygbvroygbvroygbvroygbvroygbvroygbvroygbvroygbv
+ * ^    ^    ^    ^    ^
+ *      ^    ^    ^    ^
+ *      5    5    5    5
+ */
+
+fn part1(input: &str) -> i32 {
+    println!("-----------------------------------------------");
+    println!("-----------------------------------------------");
+    println!("-----------------------------------------------");
+    println!("Input: {}", input);
+    let letters = input
+        .split("")
+        .filter(|x| x.len() > 0)
+        .collect::<Vec<&str>>();
+
+    let mut position: i32 = 1;
+    for mut letter in letters.iter() {
+        println!("----------");
+        letter = &letter;
+        let target = match letter {
+            &"r" => 1,
+            &"o" => 2,
+            &"y" => 3,
+            &"g" => 4,
+            &"b" => 5,
+            &"v" => 6,
+            _ => panic!("Invalid letter"),
+        };
+
+        let current = (position - 1) % 6 + 1;
+
+        let mut distance = (target - current + 6) % 6;
+
+        if distance == 0 {
+            distance = 6;
         }
+
+        dbg!(position, letter, target, current, distance);
+        position += distance;
     }
 
-    let mut sorted_map = map.iter().collect::<Vec<_>>();
-    sorted_map.sort_by(|a, b| b.1.cmp(a.1));
-
-    // first3 for part1 and last3 for part2
-
-    let first3 = sorted_map.iter().take(3).collect::<Vec<_>>();
-    let last3 = sorted_map.iter().rev().take(3).collect::<Vec<_>>();
-
-    let mut count = 1;
-
-    // first3 for part1 and last3 for part2
-    for (value, _) in last3.iter() {
-        let value = value.parse::<i32>().unwrap();
-        count *= value;
-    }
-
-    dbg!(count);
+    position - 1
 }
