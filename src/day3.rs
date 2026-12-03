@@ -211,6 +211,8 @@ fn part2(input: &str) -> i32 {
 
     let mut found_squares: HashSet<[(i32, i32); 4]> = HashSet::new();
 
+    let tree_set: HashSet<(i32, i32)> = trees.iter().copied().collect();
+
     for i in 0..trees.len() {
         for j in (i + 1)..trees.len() {
             let (ax, ay) = trees[i];
@@ -225,7 +227,7 @@ fn part2(input: &str) -> i32 {
                 let c = (bx + rx, by + ry);
                 let d = (ax + rx, ay + ry);
 
-                if trees.contains(&c) && trees.contains(&d) {
+                if tree_set.contains(&c) && tree_set.contains(&d) {
                     let mut corners = [(ax, ay), (bx, by), c, d];
                     corners.sort_unstable();
 
