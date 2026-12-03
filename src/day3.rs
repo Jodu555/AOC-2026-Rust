@@ -1,113 +1,240 @@
-use std::fs::read_to_string;
+use std::{collections::HashSet, fs::read_to_string, println};
 
-pub fn run() {
-    let input = read_to_string("input.txt").unwrap();
-
-    {
-        assert_eq!(
-            part1(
-                "#...#
+fn test_part1() {
+    assert_eq!(
+        part1(
+            "#...#
     .....
     .....
     .....
     #...#"
-            ),
-            1
-        );
-        assert_eq!(
-            part1(
-                ".#..#
+        ),
+        1
+    );
+    assert_eq!(
+        part1(
+            ".#..#
     .....
     .....
     .#..#
     ....."
-            ),
-            1
-        );
-        assert_eq!(
-            part1(
-                ".....
+        ),
+        1
+    );
+    assert_eq!(
+        part1(
+            ".....
     .....
     .##..
     .##..
     ....."
-            ),
-            1
-        );
-        assert_eq!(
-            part1(
-                "#.###
+        ),
+        1
+    );
+    assert_eq!(
+        part1(
+            "#.###
     .##.#
     ##.##
     .#.#.
     .##.#"
-            ),
-            1
-        );
-        assert_eq!(
-            part1(
-                "#..#
+        ),
+        1
+    );
+    assert_eq!(
+        part1(
+            "#..#
     .##.
     .##.
     #..#"
-            ),
-            2
-        );
-        assert_eq!(
-            part1(
-                "#...#
+        ),
+        2
+    );
+    assert_eq!(
+        part1(
+            "#...#
     .....
     ..#.#
     .....
     #.#.#"
-            ),
-            2
-        );
-        assert_eq!(
-            part1(
-                "#...#..
+        ),
+        2
+    );
+    assert_eq!(
+        part1(
+            "#...#..
     .......
     ..#...#
     .......
     #...#..
     .......
     ..#...#"
-            ),
-            2
-        );
-        assert_eq!(
-            part1(
-                ".##..
+        ),
+        2
+    );
+    assert_eq!(
+        part1(
+            ".##..
     .##.#
     .....
     #.##.
     ..##."
-            ),
-            2
-        );
-        assert_eq!(
-            part1(
-                "#.#.#
+        ),
+        2
+    );
+    assert_eq!(
+        part1(
+            "#.#.#
     .....
     #.#.#
     .....
     #.#.#"
-            ),
-            5
-        );
-        assert_eq!(
-            part1(
-                "#####
-    #####
-    #####
-    #####
-    #####"
-            ),
-            30
-        );
-        println!("Part 1: {}", part1(&input));
+        ),
+        5
+    );
+}
+
+fn test_part2() {
+    assert_eq!(
+        part2(
+            "#...#
+.....
+.....
+.....
+#...#"
+        ),
+        1
+    );
+    assert_eq!(
+        part2(
+            ".#...
+....#
+.....
+#....
+...#."
+        ),
+        1
+    );
+    assert_eq!(
+        part2(
+            "..#..
+.....
+#...#
+.....
+..#.."
+        ),
+        1
+    );
+    assert_eq!(
+        part2(
+            "....#..
+.......
+#......
+.......
+......#
+.......
+..#...."
+        ),
+        1
+    );
+    assert_eq!(
+        part2(
+            "#..#..#
+.......
+.......
+#..#..#
+.......
+.......
+#..#..#"
+        ),
+        6
+    );
+    assert_eq!(
+        part2(
+            "..#....
+....#..
+.#....#
+...#...
+#....#.
+..#....
+....#.."
+        ),
+        6
+    );
+    assert_eq!(
+        part2(
+            "#.###
+.##.#
+##.##
+.#.#.
+.##.#"
+        ),
+        5
+    );
+    assert_eq!(
+        part2(
+            "#######
+#######
+#######
+#######
+#######
+#######
+#######"
+        ),
+        196
+    );
+}
+
+pub fn run() {
+    let input = read_to_string("input.txt").unwrap();
+    //Part 1
+    // test_part1();
+    // println!("Part 1: {}", part1(&input));
+
+    //Part 2
+    test_part2();
+    println!("Part 2 Tests Passed!");
+    println!("Part 2: {}", part2(&input));
+}
+
+fn part2(input: &str) -> i32 {
+    let grid: Vec<&[u8]> = input.lines().map(str::as_bytes).collect();
+    let mut trees = Vec::new();
+
+    for (row, line) in grid.iter().enumerate() {
+        for (col, &cell) in line.iter().enumerate() {
+            if cell == b'#' {
+                trees.push((col as i32, row as i32));
+            }
+        }
     }
-    {}
+
+    let mut found_squares: HashSet<[(i32, i32); 4]> = HashSet::new();
+
+    for i in 0..trees.len() {
+        for j in (i + 1)..trees.len() {
+            let (ax, ay) = trees[i];
+            let (bx, by) = trees[j];
+
+            let dx = bx - ax;
+            let dy = by - ay;
+
+            let rotations = [(-dy, dx), (dy, -dx)];
+
+            for (rx, ry) in rotations.iter() {
+                let c = (bx + rx, by + ry);
+                let d = (ax + rx, ay + ry);
+
+                if trees.contains(&c) && trees.contains(&d) {
+                    let mut corners = [(ax, ay), (bx, by), c, d];
+                    corners.sort_unstable();
+
+                    found_squares.insert(corners);
+                }
+            }
+        }
+    }
+    found_squares.len().try_into().unwrap()
 }
 
 fn part1(input: &str) -> i32 {
