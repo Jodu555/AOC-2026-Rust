@@ -192,9 +192,9 @@ pub fn run() {
     // println!("Part 1: {}", part1(&input));
 
     //Part 2
-    test_part2();
-    println!("Part 2 Tests Passed!");
-    println!("Part 2: {}", part2(&input));
+    // test_part2();
+    // println!("Part 2 Tests Passed!");
+    // println!("Part 2: {}", part2(&input));
 }
 
 fn part2(input: &str) -> i32 {
