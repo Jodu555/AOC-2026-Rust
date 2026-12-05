@@ -1,18 +1,53 @@
-use std::{assert_eq, fs::read_to_string};
+use std::{assert_eq, collections::HashSet, fs::read_to_string};
 
-pub fn run() {
-    // let input = read_to_string("input.txt").unwrap();
+use crate::day5::Button::Append;
 
-    //Testing parsing all button variants
+fn test_parsing_button_variants() {
     assert_eq!(parse_button("[5]"), Button::Append(5));
     assert_eq!(parse_button("[*5]"), Button::Multiply(5));
     assert_eq!(parse_button("[/5]"), Button::Divide(5));
     assert_eq!(parse_button("[0->5]"), Button::Replace(0, 5));
     assert_eq!(parse_button("[oct]"), Button::Octal);
     assert_eq!(parse_button("[bksp]"), Button::Backspace);
+}
+
+fn test_applying_button_variants() {
+    assert_eq!(apply_button(0, &Button::Append(3)), 3);
+
+    assert_eq!(apply_button(0, &Button::Multiply(11)), 0);
+    assert_eq!(apply_button(123, &Button::Multiply(11)), 1353);
+
+    assert_eq!(apply_button(118, &Button::Divide(7)), 16);
+    assert_eq!(apply_button(16, &Button::Divide(7)), 2);
+
+    assert_eq!(apply_button(101, &Button::Replace(1, 8)), 808);
+    assert_eq!(apply_button(0, &Button::Replace(0, 8)), 8);
+
+    assert_eq!(apply_button(123, &Button::Octal), 173);
+    assert_eq!(apply_button(173, &Button::Octal), 255);
+
+    assert_eq!(apply_button(26, &Button::Backspace), 2);
+    assert_eq!(apply_button(2, &Button::Backspace), 0);
+
+    assert_eq!(apply_button(4096, &Button::Multiply(2)), 8192);
+    assert_eq!(apply_button(8192, &Button::Multiply(2)), 8192);
+}
+
+pub fn run() {
+    let input = read_to_string("input.txt").unwrap();
+
+    //Testing parsing all button variants
+    test_parsing_button_variants();
+
+    //Testing applying all button variants
+    test_applying_button_variants();
+
+    assert_eq!(part1("[9] [*9] [/2] [1->9] [oct] [bksp]"), 4268);
 
     //Part 1
-    // println!("Part 1: {}", part1(&input));
+    println!("Part 1: {}", part1(&input));
+
+    assert_eq!(part1("[9] [*9] [/2] [1->9] [oct] [bksp]"), 4268);
 }
 
 #[derive(PartialEq, Debug)]
@@ -54,7 +89,66 @@ fn parse_button(input: &str) -> Button {
     }
 }
 
-fn part1(input: &str) -> i32 {
-    let buttions: Vec<Button> = input.split_whitespace().map(parse_button).collect();
-    0
+fn apply_button(value: u64, button: &Button) -> u64 {
+    match button {
+        Button::Append(n) => {
+            let suffix = n.to_string();
+
+            let result = if value == 0 {
+                suffix
+            } else {
+                format!("{}{}", value, suffix).to_string()
+            };
+
+            result.parse().unwrap()
+        }
+        Button::Multiply(n) => value * n,
+        Button::Divide(n) => value / n,
+        Button::Replace(from, to) => value
+            .to_string()
+            .replace(&from.to_string(), &to.to_string())
+            .parse()
+            .unwrap(),
+        //https://internals.rust-lang.org/t/string-octal-parsing/17983
+        Button::Octal => format!("{:o}", value).parse().unwrap(),
+        Button::Backspace => {
+            let mut string = value.to_string();
+            if string.len() == 1 {
+                return 0;
+            }
+            string = string.chars().take(string.len() - 1).collect();
+            string.parse().unwrap()
+        }
+    }
+}
+
+fn part1(input: &str) -> u64 {
+    let buttons: Vec<Button> = input.split_whitespace().map(parse_button).collect();
+
+    dbg!(&buttons);
+
+    let mut reachable = HashSet::from([0]);
+    let mut to_discover = HashSet::from([0]);
+
+    dbg!(&reachable);
+    dbg!(&to_discover);
+
+    for _ in 0..3 {
+        let mut next_to_discover = HashSet::new();
+        dbg!(&to_discover);
+
+        for value in &to_discover {
+            for button in &buttons {
+                next_to_discover.insert(apply_button(*value, &button));
+            }
+        }
+
+        reachable.extend(&next_to_discover);
+        to_discover = next_to_discover;
+    }
+
+    dbg!(&reachable);
+    dbg!(&to_discover);
+
+    reachable.iter().sum()
 }
