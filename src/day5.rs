@@ -1,6 +1,4 @@
-use std::{assert_eq, collections::HashSet, fs::read_to_string};
-
-use crate::day5::Button::Append;
+use std::{assert_eq, collections::HashSet, fs::read_to_string, println};
 
 fn test_parsing_button_variants() {
     assert_eq!(parse_button("[5]"), Button::Append(5));
@@ -42,12 +40,13 @@ pub fn run() {
     //Testing applying all button variants
     test_applying_button_variants();
 
-    assert_eq!(part1("[9] [*9] [/2] [1->9] [oct] [bksp]"), 4268);
-
     //Part 1
+    assert_eq!(part1("[9] [*9] [/2] [1->9] [oct] [bksp]"), 4268);
     println!("Part 1: {}", part1(&input));
 
-    assert_eq!(part1("[9] [*9] [/2] [1->9] [oct] [bksp]"), 4268);
+    //Part 2
+    assert_eq!(part2("[9] [*9] [/2] [1->9] [oct] [bksp]"), 35332647);
+    println!("Part 2: {}", part2(&input));
 }
 
 #[derive(PartialEq, Debug)]
@@ -128,11 +127,35 @@ fn part1(input: &str) -> u64 {
 
     for _ in 0..3 {
         let mut next_to_discover = HashSet::new();
-        dbg!(&to_discover);
 
         for value in &to_discover {
             for button in &buttons {
                 next_to_discover.insert(apply_button(*value, &button));
+            }
+        }
+
+        reachable.extend(&next_to_discover);
+        to_discover = next_to_discover;
+    }
+
+    reachable.iter().sum()
+}
+
+fn part2(input: &str) -> u64 {
+    let buttons: Vec<Button> = input.split_whitespace().map(parse_button).collect();
+
+    let mut reachable = HashSet::from([0]);
+    let mut to_discover = HashSet::from([0]);
+
+    while !to_discover.is_empty() {
+        let mut next_to_discover = HashSet::new();
+
+        for value in &to_discover {
+            for button in &buttons {
+                let result = apply_button(*value, &button);
+                if reachable.insert(result) {
+                    next_to_discover.insert(result);
+                }
             }
         }
 
