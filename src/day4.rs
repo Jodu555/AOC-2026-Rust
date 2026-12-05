@@ -1,4 +1,4 @@
-use std::{assert_eq, unreachable};
+use std::assert_eq;
 
 pub fn run() {
     let input = std::fs::read_to_string("input.txt").unwrap();
