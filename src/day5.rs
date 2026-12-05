@@ -89,21 +89,13 @@ fn parse_button(input: &str) -> Button {
     }
 }
 
+const MAX_DISPLAY: u128 = 9999;
+
 fn apply_button(value: u64, button: &Button) -> u64 {
-    match button {
-        Button::Append(n) => {
-            let suffix = n.to_string();
-
-            let result = if value == 0 {
-                suffix
-            } else {
-                format!("{}{}", value, suffix).to_string()
-            };
-
-            result.parse().unwrap()
-        }
-        Button::Multiply(n) => value * n,
-        Button::Divide(n) => value / n,
+    let result: u128 = match button {
+        Button::Append(n) => format!("{}{}", value, n).parse().unwrap(),
+        Button::Multiply(n) => value as u128 * *n as u128,
+        Button::Divide(n) => (value / n) as u128,
         Button::Replace(from, to) => value
             .to_string()
             .replace(&from.to_string(), &to.to_string())
@@ -119,19 +111,20 @@ fn apply_button(value: u64, button: &Button) -> u64 {
             string = string.chars().take(string.len() - 1).collect();
             string.parse().unwrap()
         }
+    };
+
+    if result > MAX_DISPLAY {
+        value
+    } else {
+        result as u64
     }
 }
 
 fn part1(input: &str) -> u64 {
     let buttons: Vec<Button> = input.split_whitespace().map(parse_button).collect();
 
-    dbg!(&buttons);
-
     let mut reachable = HashSet::from([0]);
     let mut to_discover = HashSet::from([0]);
-
-    dbg!(&reachable);
-    dbg!(&to_discover);
 
     for _ in 0..3 {
         let mut next_to_discover = HashSet::new();
@@ -146,9 +139,6 @@ fn part1(input: &str) -> u64 {
         reachable.extend(&next_to_discover);
         to_discover = next_to_discover;
     }
-
-    dbg!(&reachable);
-    dbg!(&to_discover);
 
     reachable.iter().sum()
 }
