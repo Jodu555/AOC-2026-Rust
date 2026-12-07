@@ -63,6 +63,10 @@ fn parse_input(input: &str) -> Result<HashMap<String, Instruction>, String> {
             )
         };
 
+        if name == "VHMPWK" || name == "JKFRJW" {
+            println!("FOUND DEFINITION: {name} -> {instruction:?}");
+        }
+
         // Handle duplicate locations.
         match instructions.get(name) {
             Some(Instruction::At(old_x, old_y)) => {
@@ -145,30 +149,53 @@ fn resolve(
     Ok(coords)
 }
 
+fn find_dependents(target: &str, instructions: &HashMap<String, Instruction>) {
+    let mut found = HashSet::new();
+    let mut queue = vec![target.to_string()];
+
+    while let Some(current) = queue.pop() {
+        for (name, instruction) in instructions {
+            let depends_on = match instruction {
+                Instruction::At(_, _) => false,
+                Instruction::Offset(origin, _, _) => origin == &current,
+                Instruction::Between(a, b) => a == &current || b == &current,
+            };
+
+            if depends_on && found.insert(name.clone()) {
+                println!("{name} depends on {current}");
+                queue.push(name.clone());
+            }
+        }
+    }
+}
+
 fn part1_and_2(input: &str) -> String {
+    println!("Input lines: {}", input.lines().count());
+    println!("Input bytes: {}", input.len());
+
     let instructions = parse_input(&input).unwrap();
 
-    for name in ["X", "NGSRPC", "VHMPWK", "JKFRJW"] {
-        println!("{name}: {:?}", instructions.get(name));
-    }
+    find_dependents("VHMPWK", &instructions);
+    find_dependents("JKFRJW", &instructions);
 
-    let mut cache: HashMap<String, Coordinates> = HashMap::new();
-    let mut visiting: HashSet<String> = HashSet::new();
+    // let mut cache: HashMap<String, Coordinates> = HashMap::new();
+    // let mut visiting: HashSet<String> = HashSet::new();
 
-    // dbg!(instructions);
+    // // dbg!(instructions);
 
-    let shovel = resolve("SHOVEL", &instructions, &mut cache, &mut visiting).unwrap();
+    // let shovel = resolve("SHOVEL", &instructions, &mut cache, &mut visiting).unwrap();
 
-    cache.clear();
-    visiting.clear();
+    // cache.clear();
+    // visiting.clear();
 
-    let x = resolve("X", &instructions, &mut cache, &mut visiting).unwrap();
+    // let x = resolve("X", &instructions, &mut cache, &mut visiting).unwrap();
 
-    dbg!(shovel);
-    dbg!(x);
+    // dbg!(shovel);
+    // dbg!(x);
 
-    format!(
-        "Shovel coords: {}, {} \n X marks the spot: {}, {}",
-        shovel.0, shovel.1, x.0, x.1
-    )
+    // format!(
+    //     "Shovel coords: {}, {} \n X marks the spot: {}, {}",
+    //     shovel.0, shovel.1, x.0, x.1
+    // )
+    "".to_string()
 }
