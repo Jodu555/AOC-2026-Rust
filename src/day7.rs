@@ -1,14 +1,14 @@
-use std::{collections::HashMap, fmt::format, format, fs::read_to_string};
+use std::{
+    collections::{HashMap, HashSet},
+    format,
+    fs::read_to_string,
+    matches,
+};
 
 pub fn run() {
     let input = read_to_string("input.txt").unwrap();
     //Part 1
-    part1(&input);
-
-    //Part 2
-    // test_part2();
-    // println!("Part 2 Tests Passed!");
-    // println!("Part 2: {}", part2(&input));
+    part1_and_2(&input);
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -25,6 +25,7 @@ fn parse_input(input: &str) -> Result<HashMap<String, Instruction>, String> {
 
     for line in input.lines() {
         let line = line.trim();
+
         if line.is_empty() {
             continue;
         }
@@ -39,20 +40,20 @@ fn parse_input(input: &str) -> Result<HashMap<String, Instruction>, String> {
                 .ok_or("Invalid absolute coordinates")?;
 
             Instruction::At(
-                x.parse()
-                    .map_err(|_| format!("Invalid x coordinate: {x}"))?,
-                y.parse()
-                    .map_err(|_| format!("Invalid y coordinate: {y}"))?,
+                x.parse().map_err(|_| format!("Invalid x: {x}"))?,
+                y.parse().map_err(|_| format!("Invalid y: {y}"))?,
             )
         } else if let Some(rest) = description.strip_prefix("between ") {
             let (a, b) = rest
                 .split_once(" and ")
                 .ok_or("Invalid between instruction")?;
+
             Instruction::Between(a.to_string(), b.to_string())
         } else {
             let (offset, origin) = description
                 .split_once(" from ")
                 .ok_or_else(|| format!("Invalid offset instruction: {line}"))?;
+
             let (dx, dy) = offset.split_once(',').ok_or("Invalid offset coordinates")?;
 
             Instruction::Offset(
@@ -61,17 +62,113 @@ fn parse_input(input: &str) -> Result<HashMap<String, Instruction>, String> {
                 dy.parse().map_err(|_| format!("Invalid dy: {dy}"))?,
             )
         };
-        if (instructions.insert(name.to_string(), instruction).is_none()) {
-            return Err(format!("Duplicate location: {name}"));
+
+        // Handle duplicate locations.
+        match instructions.get(name) {
+            Some(Instruction::At(old_x, old_y)) => {
+                match &instruction {
+                    Instruction::At(new_x, new_y) => {
+                        if old_x != new_x || old_y != new_y {
+                            return Err(format!("Conflicting absolute coordinates for {name}"));
+                        }
+                    }
+                    _ => {
+                        // Keep existing absolute coordinates.
+                    }
+                }
+            }
+
+            Some(_) => {
+                if matches!(instruction, Instruction::At(_, _)) {
+                    // Absolute coordinates override relative definitions.
+                    instructions.insert(name.to_string(), instruction);
+                }
+            }
+
+            None => {
+                instructions.insert(name.to_string(), instruction);
+            }
         }
     }
 
     Ok(instructions)
 }
 
-fn part1(input: &str) -> i64 {
-    let instructions = parse_input(&input);
+fn resolve(
+    name: &str,
+    instructions: &HashMap<String, Instruction>,
+    cache: &mut HashMap<String, Coordinates>,
+    visiting: &mut HashSet<String>,
+) -> Result<Coordinates, String> {
+    if let Some(&coords) = cache.get(name) {
+        return Ok(coords);
+    }
 
-    dbg!(instructions);
-    0
+    //Detecting circular dependency resolution
+    if !visiting.insert(name.to_string()) {
+        return Err(format!("Circular dependency detected at {name}"));
+    }
+
+    let instruction = instructions
+        .get(name)
+        .ok_or_else(|| format!("Unkown location not found {name}"))?
+        .clone();
+
+    let result = match instruction {
+        Instruction::At(x, y) => Ok((x, y)),
+        Instruction::Offset(origin, dx, dy) => {
+            let (x, y) = resolve(&origin, instructions, cache, visiting)?;
+            Ok((x + dx, y + dy))
+        }
+        Instruction::Between(a, b) => {
+            let (ax, ay) = resolve(&a, instructions, cache, visiting)?;
+
+            let (bx, by) = resolve(&b, instructions, cache, visiting)?;
+
+            let x_sum = ax + bx;
+            let y_sum = ay + by;
+
+            if x_sum % 2 != 0 || y_sum % 2 != 0 {
+                Err(format!("Midpoint between {a} and {b} is not divisible"))
+            } else {
+                Ok((x_sum / 2, y_sum / 2))
+            }
+        }
+    };
+
+    visiting.remove(name);
+
+    let coords = result?;
+
+    cache.insert(name.to_string(), coords);
+
+    Ok(coords)
+}
+
+fn part1_and_2(input: &str) -> String {
+    let instructions = parse_input(&input).unwrap();
+
+    for name in ["X", "NGSRPC", "VHMPWK", "JKFRJW"] {
+        println!("{name}: {:?}", instructions.get(name));
+    }
+
+    let mut cache: HashMap<String, Coordinates> = HashMap::new();
+    let mut visiting: HashSet<String> = HashSet::new();
+
+    // dbg!(instructions);
+
+    let shovel = resolve("SHOVEL", &instructions, &mut cache, &mut visiting).unwrap();
+
+    cache.clear();
+    visiting.clear();
+
+    let x = resolve("X", &instructions, &mut cache, &mut visiting).unwrap();
+
+    dbg!(shovel);
+    dbg!(x);
+
+    format!(
+        "Shovel coords: {}, {} \n X marks the spot: {}, {}",
+        shovel.0, shovel.1, x.0, x.1
+    )
 }
