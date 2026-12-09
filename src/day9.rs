@@ -24,7 +24,7 @@ L...#...-.
     //Part 1
     assert_eq!(part1(&small_example), 50104);
     assert_eq!(part1(&big_example), 1853455);
-    // println!("Part 1: {}", part1(&input));
+    println!("Part 1: {}", part1(&input));
 
     //Part 2
     // println!("Part 2: {}", part2(&input));
@@ -113,12 +113,12 @@ impl Tile {
 
 fn part1(input: &str) -> i64 {
     let board = parse_input(&input);
-    dbg!(&board);
+    // dbg!(&board);
     let mut possibillities = initialize_possibillities(&board);
-    dbg!(&possibillities);
+    // dbg!(&possibillities);
 
     solve_board(&mut possibillities);
-    dbg!(&possibillities);
+    // dbg!(&possibillities);
 
     let printing_time = calculate_printing_time(&possibillities);
 
