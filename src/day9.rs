@@ -61,8 +61,8 @@ enum Direction {
 }
 
 impl Direction {
-    fn all() -> Vec<Direction> {
-        vec![
+    fn all() -> [Direction; 4] {
+        [
             Direction::Up,
             Direction::Down,
             Direction::Left,
@@ -84,7 +84,7 @@ enum Trace {
 #[derive(Debug, Clone, Copy, PartialEq)]
 enum Tile {
     Obstruction,
-    Unkown,
+    Unknown,
     Trace(Trace),
 }
 
@@ -116,8 +116,8 @@ impl Trace {
             Trace::J => [Direction::Up, Direction::Left],
         }
     }
-    fn all() -> Vec<Trace> {
-        vec![
+    fn all() -> [Trace; 6] {
+        [
             Trace::Vertical,
             Trace::Horizontal,
             Trace::F,
@@ -132,7 +132,7 @@ impl Tile {
     fn from_char(c: char) -> Tile {
         match c {
             '#' => Tile::Obstruction,
-            '.' => Tile::Unkown,
+            '.' => Tile::Unknown,
             '|' => Tile::Trace(Trace::Vertical),
             '-' => Tile::Trace(Trace::Horizontal),
             'F' => Tile::Trace(Trace::F),
@@ -147,21 +147,21 @@ impl Tile {
 fn part1(input: &str) -> i64 {
     let board = parse_input(&input);
     // dbg!(&board);
-    let mut possibillities = initialize_possibillities(&board);
-    // dbg!(&possibillities);
+    let mut possibilities = initialize_possibilities(&board);
+    // dbg!(&possibilities);
 
-    solve_board(&mut possibillities);
-    // dbg!(&possibillities);
+    solve_board(&mut possibilities);
+    // dbg!(&possibilities);
 
-    let printing_time = calculate_printing_time(&possibillities);
+    let printing_time = calculate_printing_time(&possibilities);
 
     printing_time
 }
 
-fn calculate_printing_time(possibillities: &[Vec<Vec<Shape>>]) -> i64 {
+fn calculate_printing_time(possibilities: &[Vec<Vec<Shape>>]) -> i64 {
     let mut total = 0;
 
-    for (row, line) in possibillities.iter().enumerate() {
+    for (row, line) in possibilities.iter().enumerate() {
         for (col, options) in line.iter().enumerate() {
             if let [Shape::Trace(trace)] = options.as_slice() {
                 let pos_factor = 1 + row as i64 + 1000 * col as i64;
@@ -180,14 +180,14 @@ fn parse_input(input: &str) -> Vec<Vec<Tile>> {
         .collect()
 }
 
-fn initialize_possibillities(board: &[Vec<Tile>]) -> Vec<Vec<Vec<Shape>>> {
+fn initialize_possibilities(board: &[Vec<Tile>]) -> Vec<Vec<Vec<Shape>>> {
     board
         .iter()
         .map(|row| {
             row.iter()
                 .map(|tile| match tile {
                     Tile::Obstruction => vec![Shape::Obstruction],
-                    Tile::Unkown => Trace::all().into_iter().map(Shape::Trace).collect(),
+                    Tile::Unknown => Trace::all().into_iter().map(Shape::Trace).collect(),
                     Tile::Trace(trace) => vec![Shape::Trace(*trace)],
                 })
                 .collect()
@@ -211,14 +211,14 @@ fn neighbor(
     }
 }
 
-fn solve_board(possibillities: &mut Vec<Vec<Vec<Shape>>>) {
-    let height = possibillities.len();
-    let width = possibillities[0].len();
+fn solve_board(possibilities: &mut Vec<Vec<Vec<Shape>>>) {
+    let height = possibilities.len();
+    let width = possibilities[0].len();
 
     let directions = Direction::all();
 
     loop {
-        let previous = possibillities.clone();
+        let previous = possibilities.clone();
         let mut changed = false;
 
         for row in 0..height {
@@ -239,7 +239,7 @@ fn solve_board(possibillities: &mut Vec<Vec<Vec<Shape>>>) {
                     .collect();
                 if valid != previous[row][col] {
                     changed = true;
-                    possibillities[row][col] = valid;
+                    possibilities[row][col] = valid;
                 }
             }
         }
@@ -272,31 +272,31 @@ fn opposite(direction: Direction) -> Direction {
 fn part2(input: &str) -> i64 {
     let board = parse_input(&input);
     // dbg!(&board);
-    let mut possibillities = initialize_possibillities(&board);
-    // dbg!(&possibillities);
+    let mut possibilities = initialize_possibilities(&board);
+    // dbg!(&possibilities);
 
-    let solution = search_one_loop(possibillities).expect("No valid one-loop solving found");
+    let solution = search_one_loop(possibilities).expect("No valid one-loop solving found");
 
     let printing_time = calculate_printing_time(&solution);
 
     printing_time
 }
 
-fn search_one_loop(mut possibillities: Vec<Vec<Vec<Shape>>>) -> Option<Vec<Vec<Vec<Shape>>>> {
-    if !propagate(&mut possibillities) {
+fn search_one_loop(mut possibilities: Vec<Vec<Vec<Shape>>>) -> Option<Vec<Vec<Vec<Shape>>>> {
+    if !propagate(&mut possibilities) {
         return None;
     }
 
-    if !can_still_form_one_loop(&possibillities) {
+    if !can_still_form_one_loop(&possibilities) {
         return None;
     }
 
     let mut best: Option<(usize, usize)> = None;
     let mut min_options = usize::MAX;
 
-    for row in 0..possibillities.len() {
-        for col in 0..possibillities[row].len() {
-            let count = possibillities[row][col].len();
+    for row in 0..possibilities.len() {
+        for col in 0..possibilities[row].len() {
+            let count = possibilities[row][col].len();
 
             if count > 1 && count < min_options {
                 min_options = count;
@@ -306,17 +306,17 @@ fn search_one_loop(mut possibillities: Vec<Vec<Vec<Shape>>>) -> Option<Vec<Vec<V
     }
 
     let Some((row, col)) = best else {
-        return if is_one_loop(&possibillities) {
-            Some(possibillities)
+        return if is_one_loop(&possibilities) {
+            Some(possibilities)
         } else {
             None
         };
     };
 
-    let options = possibillities[row][col].clone();
+    let options = possibilities[row][col].clone();
 
     for option in options {
-        let mut branch = possibillities.clone();
+        let mut branch = possibilities.clone();
         branch[row][col] = vec![option];
 
         if let Some(solution) = search_one_loop(branch) {
@@ -418,9 +418,9 @@ where
     reached
 }
 
-fn has_inner_closed_loop(possibillities: &[Vec<Vec<Shape>>]) -> bool {
-    let height = possibillities.len();
-    let width = possibillities[0].len();
+fn has_inner_closed_loop(possibilities: &[Vec<Vec<Shape>>]) -> bool {
+    let height = possibilities.len();
+    let width = possibilities[0].len();
 
     let directions = Direction::all();
 
@@ -429,7 +429,7 @@ fn has_inner_closed_loop(possibillities: &[Vec<Vec<Shape>>]) -> bool {
 
     for row in 0..height {
         for col in 0..width {
-            if possibillities[row][col][0] == Shape::Obstruction {
+            if possibilities[row][col][0] == Shape::Obstruction {
                 continue;
             }
 
@@ -440,7 +440,7 @@ fn has_inner_closed_loop(possibillities: &[Vec<Vec<Shape>>]) -> bool {
                     continue;
                 };
 
-                let forced = possibillities[row][col]
+                let forced = possibilities[row][col]
                     .iter()
                     .all(|&shape| connects(shape, direction));
 
@@ -487,14 +487,14 @@ fn has_inner_closed_loop(possibillities: &[Vec<Vec<Shape>>]) -> bool {
     false
 }
 
-fn propagate(possibillities: &mut Vec<Vec<Vec<Shape>>>) -> bool {
-    let height = possibillities.len();
-    let width = possibillities[0].len();
+fn propagate(possibilities: &mut Vec<Vec<Vec<Shape>>>) -> bool {
+    let height = possibilities.len();
+    let width = possibilities[0].len();
 
     let directions = Direction::all();
 
     loop {
-        let previous = possibillities.clone();
+        let previous = possibilities.clone();
         let mut changed = false;
 
         for row in 0..height {
@@ -518,7 +518,7 @@ fn propagate(possibillities: &mut Vec<Vec<Vec<Shape>>>) -> bool {
                 }
                 if valid != previous[row][col] {
                     changed = true;
-                    possibillities[row][col] = valid;
+                    possibilities[row][col] = valid;
                 }
             }
         }
