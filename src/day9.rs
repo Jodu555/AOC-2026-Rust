@@ -4,12 +4,12 @@ use std::{assert_eq, collections::VecDeque, dbg, fs::read_to_string, vec};
 pub fn run() {
     let input = read_to_string("input.txt").unwrap();
 
-    //     let small_example_pt1 = "\
+    // let small_example_pt1 = "\
     // F-7
     // |#|
     // L-J";
 
-    //     let big_example_pt1 = "\
+    // let big_example_pt1 = "\
     // ..........
     // .|.F..|...
     // ..|....-..
@@ -21,10 +21,10 @@ pub fn run() {
     // ..||..-.-.
     // ..........";
 
-    //     //Part 1
-    //     assert_eq!(part1(&small_example_pt1), 50104);
-    //     assert_eq!(part1(&big_example_pt1), 1853455);
-    //     println!("Part 1: {}", part1(&input));
+    // //Part 1
+    // assert_eq!(part1(&small_example_pt1), 50104);
+    // assert_eq!(part1(&big_example_pt1), 1853455);
+    // println!("Part 1: {}", part1(&input));
 
     let small_example_pt2 = "\
 F-7#F7
@@ -328,92 +328,64 @@ fn search_one_loop(mut possibillities: Vec<Vec<Vec<Shape>>>) -> Option<Vec<Vec<V
     None
 }
 
-fn is_one_loop(possibillities: &[Vec<Vec<Shape>>]) -> bool {
-    let height = possibillities.len();
-    let width = possibillities[0].len();
-
-    let directions = Direction::all();
-
-    let mut active = 0;
-    let mut start = None;
-
-    for row in 0..height {
-        for col in 0..width {
-            if possibillities[row][col][0] != Shape::Obstruction {
-                active += 1;
-                if start.is_none() {
-                    start = Some((row, col))
-                }
-            }
-        }
-    }
-
-    let Some(start) = start else {
+fn is_one_loop(board: &[Vec<Vec<Shape>>]) -> bool {
+    let (active, Some(start)) = active_cells(board) else {
         return false;
     };
+    let mut valid = true;
 
-    let mut visited = vec![vec![false; width]; height];
+    let reached = reachable_count(board, start, |(row, col), direction, (nr, nc)| {
+        let current = board[row][col][0];
+        let next = board[nr][nc][0];
 
-    let mut queue = VecDeque::new();
-
-    queue.push_back(start);
-
-    visited[start.0][start.1] = true;
-
-    let mut reached = 1;
-
-    while let Some((row, col)) = queue.pop_front() {
-        let current = possibillities[row][col][0];
-
-        for &direction in &directions {
-            if !connects(current, direction) {
-                continue;
-            }
-
-            let Some((nr, nc)) = neighbor(row, col, direction, height, width) else {
-                return false;
-            };
-
-            let next = possibillities[nr][nc][0];
-
-            if !connects(next, opposite(direction)) {
-                return false;
-            }
-
-            if !visited[nr][nc] {
-                visited[nr][nc] = true;
-                reached += 1;
-                queue.push_back((nr, nc));
-            }
+        if connects(current, direction) && !connects(next, opposite(direction)) {
+            valid = false;
         }
-    }
 
-    reached == active
+        connects(current, direction)
+    });
+
+    valid && reached == active
 }
 
-fn can_still_form_one_loop(possibillities: &[Vec<Vec<Shape>>]) -> bool {
-    let height = possibillities.len();
-    let width = possibillities[0].len();
+fn can_still_form_one_loop(board: &[Vec<Vec<Shape>>]) -> bool {
+    let (active, Some(start)) = active_cells(board) else {
+        return false;
+    };
 
-    let directions = Direction::all();
+    let reached = reachable_count(board, start, |(row, col), direction, (nr, nc)| {
+        board[row][col]
+            .iter()
+            .any(|&current| connects(current, direction))
+            && board[nr][nc]
+                .iter()
+                .any(|&current| connects(current, opposite(direction)))
+    });
 
-    let mut active = 0;
+    reached == active && !has_inner_closed_loop(board)
+}
+
+fn active_cells(board: &[Vec<Vec<Shape>>]) -> (usize, Option<(usize, usize)>) {
+    let mut count = 0;
     let mut start = None;
 
-    for row in 0..height {
-        for col in 0..width {
-            if possibillities[row][col][0] != Shape::Obstruction {
-                active += 1;
-                if start.is_none() {
-                    start = Some((row, col))
-                }
+    for (row, line) in board.iter().enumerate() {
+        for (col, options) in line.iter().enumerate() {
+            if options[0] != Shape::Obstruction {
+                count += 1;
+                start.get_or_insert((row, col));
             }
         }
     }
+    (count, start)
+}
 
-    let Some(start) = start else {
-        return false;
-    };
+fn reachable_count<F>(board: &[Vec<Vec<Shape>>], start: (usize, usize), mut can_cross: F) -> usize
+where
+    F: FnMut((usize, usize), Direction, (usize, usize)) -> bool,
+{
+    let height = board.len();
+    let width = board[0].len();
 
     let mut visited = vec![vec![false; width]; height];
 
@@ -426,35 +398,24 @@ fn can_still_form_one_loop(possibillities: &[Vec<Vec<Shape>>]) -> bool {
     let mut reached = 1;
 
     while let Some((row, col)) = queue.pop_front() {
-        for &direction in &directions {
-            let Some((nr, nc)) = neighbor(row, col, direction, height, width) else {
+        for direction in Direction::all() {
+            let Some(next) = neighbor(row, col, direction, height, width) else {
                 continue;
             };
 
-            if visited[nr][nc] {
+            if visited[next.0][next.1] {
                 continue;
             }
 
-            let possible = possibillities[row][col]
-                .iter()
-                .any(|&current| connects(current, direction))
-                && possibillities[nr][nc]
-                    .iter()
-                    .any(|&current| connects(current, opposite(direction)));
-
-            if possible {
-                visited[nr][nc] = true;
+            if can_cross((row, col), direction, next) {
+                visited[next.0][next.1] = true;
                 reached += 1;
-                queue.push_back((nr, nc));
+                queue.push_back(next);
             }
         }
     }
 
-    if reached != active {
-        return false;
-    }
-
-    !has_inner_closed_loop(possibillities)
+    reached
 }
 
 fn has_inner_closed_loop(possibillities: &[Vec<Vec<Shape>>]) -> bool {
