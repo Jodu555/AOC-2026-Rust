@@ -1,4 +1,5 @@
 pub mod day1;
+pub mod day10;
 pub mod day2;
 pub mod day3;
 pub mod day4;
@@ -19,5 +20,6 @@ fn main() {
     // day7::run();
     // day7_2::run();
     // day8::run();
-    day9::run();
+    // day9::run();
+    day10::run();
 }
