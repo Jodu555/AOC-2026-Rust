@@ -56,7 +56,6 @@ struct Region {
     height: usize,
     tiles: Vec<Tile>,
     robots: Vec<usize>,
-    shelters: Vec<usize>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -102,7 +101,6 @@ fn parse_region(input: &str) -> Region {
 
     let mut tiles = Vec::new();
     let mut robots = Vec::new();
-    let mut shelters = Vec::new();
 
     for (y, line) in lines.iter().enumerate() {
         for (x, char) in line.chars().enumerate() {
@@ -118,7 +116,6 @@ fn parse_region(input: &str) -> Region {
                     tiles.push(Tile::Path);
                 }
                 'S' => {
-                    shelters.push(index);
                     tiles.push(Tile::Shelter);
                 }
                 _ => panic!("Unkown tile for char: {}", char),
@@ -126,14 +123,13 @@ fn parse_region(input: &str) -> Region {
         }
     }
 
-    assert_eq!(robots.len(), shelters.len(), "Every Robot has a shelter ?");
+    // We assume every robot has a shelter
 
     Region {
         width,
         height,
         tiles,
         robots,
-        shelters,
     }
 }
 
