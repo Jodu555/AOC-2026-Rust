@@ -21,9 +21,9 @@ pub fn run() {
 ###################",
         );
 
-        dbg!(&region);
+        // dbg!(&region);
         let result = solve(&region);
-        dbg!(result);
+        // dbg!(result);
         assert_eq!(result, 28);
     }
 
@@ -74,7 +74,14 @@ struct State {
 fn part1(input: &str) -> i64 {
     let regions = parse_input(input);
 
-    regions.iter().map(|region| solve(region)).product()
+    regions
+        .iter()
+        .map(|region| {
+            let result = solve(region);
+            dbg!(&result);
+            result
+        })
+        .product()
 }
 
 fn parse_input(input: &str) -> Vec<Region> {
