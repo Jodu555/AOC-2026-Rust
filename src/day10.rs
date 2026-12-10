@@ -73,15 +73,33 @@ struct State {
 
 fn part1(input: &str) -> i64 {
     let regions = parse_input(input);
+    let mut result = 1_i64;
 
-    regions
-        .iter()
-        .map(|region| {
-            let result = solve(region);
-            dbg!(&result);
-            result
-        })
-        .product()
+    for (i, region) in regions.iter().enumerate() {
+        let walkable = region
+            .tiles
+            .iter()
+            .filter(|&&tile| tile != Tile::Wall)
+            .count();
+
+        println!(
+            "Region {}: {}x{}, {} walkable tiles, {} robots, {} shelters",
+            i + 1,
+            region.width,
+            region.height,
+            walkable,
+            region.robots.len(),
+            region.shelters.len()
+        );
+
+        let steps = solve(region);
+
+        println!("Region {} solved: {} steps", i + 1, steps);
+
+        result *= steps;
+    }
+
+    result
 }
 
 fn parse_input(input: &str) -> Vec<Region> {
@@ -141,6 +159,7 @@ fn parse_region(input: &str) -> Region {
 }
 
 fn solve(region: &Region) -> i64 {
+    let mut explored = 0_usize;
     let mut initial = State {
         robots: region.robots.clone(),
     };
@@ -158,6 +177,18 @@ fn solve(region: &Region) -> i64 {
     let directions = Direction::all();
 
     while let Some((state, steps)) = queue.pop_front() {
+        explored += 1;
+
+        if explored % 100_000 == 0 {
+            println!(
+                "Explored: {}, Visited: {}, Queue: {}, Steps: {}",
+                explored,
+                visited.len(),
+                queue.len(),
+                steps
+            );
+        }
+
         if is_finish(&state, region) {
             return steps;
         }
