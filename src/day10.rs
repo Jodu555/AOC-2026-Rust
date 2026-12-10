@@ -1,35 +1,28 @@
 use std::{
     assert_eq,
-    collections::{HashSet, VecDeque},
-    dbg,
+    cmp::Reverse,
+    collections::{BinaryHeap, HashMap, HashSet, VecDeque},
     fs::read_to_string,
     panic,
 };
 
-pub fn run() {
-    let input = read_to_string("input.txt").unwrap();
-
-    {
-        let region = parse_region(
-            "
+const EXAMPLE: &str = "
 ###################
 #@#...#@....#@....#
 #.#.#.#.###.#.#####
 #...#.#.#.#.#.#...#
 #.#####.#.#.#.#.#.#
 #....S#...#S#...#S#
-###################",
-        );
+###################";
 
-        // dbg!(&region);
-        let result = solve(&region);
-        // dbg!(result);
-        assert_eq!(result, 28);
-    }
+pub fn run() {
+    assert_eq!(part1(EXAMPLE), 28);
+    assert_eq!(part2(EXAMPLE), 21);
+
+    let input = read_to_string("input.txt").unwrap();
 
     println!("Part 1: {}", part1(&input));
-
-    // println!("Part 2: {}", part2(&input));
+    println!("Part 2: {}", part2(&input));
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -66,40 +59,26 @@ struct Region {
     shelters: Vec<usize>,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 struct State {
     robots: Vec<usize>,
 }
 
 fn part1(input: &str) -> i64 {
-    let regions = parse_input(input);
-    let mut result = 1_i64;
+    parse_input(input)
+        .iter()
+        .map(|region| {
+            region
+                .robots
+                .iter()
+                .map(|&robot| bfs(region, robot))
+                .sum::<i64>()
+        })
+        .product()
+}
 
-    for (i, region) in regions.iter().enumerate() {
-        let walkable = region
-            .tiles
-            .iter()
-            .filter(|&&tile| tile != Tile::Wall)
-            .count();
-
-        println!(
-            "Region {}: {}x{}, {} walkable tiles, {} robots, {} shelters",
-            i + 1,
-            region.width,
-            region.height,
-            walkable,
-            region.robots.len(),
-            region.shelters.len()
-        );
-
-        let steps = solve(region);
-
-        println!("Region {} solved: {} steps", i + 1, steps);
-
-        result *= steps;
-    }
-
-    result
+fn part2(input: &str) -> i64 {
+    parse_input(input).iter().map(solve).product()
 }
 
 fn parse_input(input: &str) -> Vec<Region> {
@@ -158,53 +137,80 @@ fn parse_region(input: &str) -> Region {
     }
 }
 
+// A* over the positions of all robots.
 fn solve(region: &Region) -> i64 {
-    let mut explored = 0_usize;
-    let mut initial = State {
+    let initial = State {
         robots: region.robots.clone(),
     };
 
-    initial.robots.sort_unstable();
+    // Entries are (estimated total, steps so far, state).
+    let mut queue = BinaryHeap::new();
+    let mut visited: HashMap<State, i64> = HashMap::new();
 
-    let mut queue: VecDeque<(State, i64)> = VecDeque::new();
-
-    let mut visited: HashSet<State> = HashSet::new();
-
-    queue.push_back((initial.clone(), 0));
-
-    visited.insert(initial);
+    visited.insert(initial.clone(), 0);
+    queue.push((Reverse(heuristic(&initial, region)), 0, initial));
 
     let directions = Direction::all();
 
-    while let Some((state, steps)) = queue.pop_front() {
-        explored += 1;
-
-        if explored % 100_000 == 0 {
-            println!(
-                "Explored: {}, Visited: {}, Queue: {}, Steps: {}",
-                explored,
-                visited.len(),
-                queue.len(),
-                steps
-            );
-        }
-
+    while let Some((_, steps, state)) = queue.pop() {
         if is_finish(&state, region) {
             return steps;
         }
 
-        for robot_index in 0..state.robots.len() {
-            for &direction in &directions {
-                if let Some(next_state) = move_robot(&state, robot_index, direction, region) {
-                    if visited.insert(next_state.clone()) {
-                        queue.push_back((next_state, steps + 1));
-                    }
+        for &direction in &directions {
+            let next_state = move_robots(&state, direction, region);
+            let next_steps = steps + 1;
+
+            if visited
+                .get(&next_state)
+                .is_some_and(|&best| best <= next_steps)
+            {
+                continue;
+            }
+
+            visited.insert(next_state.clone(), next_steps);
+
+            let estimate = next_steps + heuristic(&next_state, region);
+            queue.push((Reverse(estimate), next_steps, next_state));
+        }
+    }
+
+    panic!("No possible solution found for region");
+}
+
+fn heuristic(state: &State, region: &Region) -> i64 {
+    state
+        .robots
+        .iter()
+        .map(|&robot| bfs(region, robot))
+        .max()
+        .unwrap_or(0)
+}
+
+fn bfs(region: &Region, start: usize) -> i64 {
+    let mut queue = VecDeque::new();
+    let mut visited = HashSet::new();
+
+    visited.insert(start);
+    queue.push_back((start, 0));
+
+    let directions = Direction::all();
+
+    while let Some((position, steps)) = queue.pop_front() {
+        if region.tiles[position] == Tile::Shelter {
+            return steps;
+        }
+
+        for &direction in &directions {
+            if let Some(next_position) = neighbour(position, direction, region) {
+                if visited.insert(next_position) {
+                    queue.push_back((next_position, steps + 1));
                 }
             }
         }
     }
 
-    panic!("No possible solution found for region");
+    panic!("No path to a shelter");
 }
 
 fn is_finish(state: &State, region: &Region) -> bool {
@@ -214,14 +220,7 @@ fn is_finish(state: &State, region: &Region) -> bool {
         .all(|&position| region.tiles[position] == Tile::Shelter)
 }
 
-fn move_robot(
-    state: &State,
-    robot_index: usize,
-    direction: Direction,
-    region: &Region,
-) -> Option<State> {
-    let current = state.robots[robot_index];
-
+fn neighbour(current: usize, direction: Direction, region: &Region) -> Option<usize> {
     let x = current % region.width;
     let y = current / region.width;
 
@@ -238,15 +237,15 @@ fn move_robot(
         return None;
     }
 
-    //Cannot go ontop of or below another robot
-    if state.robots.contains(&next_position) {
-        return None;
-    }
-    let mut new_state = state.clone();
+    Some(next_position)
+}
 
-    new_state.robots[robot_index] = next_position;
+fn move_robots(state: &State, direction: Direction, region: &Region) -> State {
+    let robots = state
+        .robots
+        .iter()
+        .map(|&robot| neighbour(robot, direction, region).unwrap_or(robot))
+        .collect();
 
-    new_state.robots.sort_unstable();
-
-    Some(new_state)
+    State { robots }
 }
