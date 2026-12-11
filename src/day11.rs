@@ -175,122 +175,99 @@ fn part1(input: &str) -> i64 {
     execute_program(&program, 2026)
 }
 
-struct Interval {
-    lo: Option<i128>,
-    hi: Option<i128>,
-    sign: i128,
-    offset: i128,
+const FAR: i128 = 1 << 100;
+
+#[derive(Debug, Clone, Copy)]
+struct Segment {
+    lo: i128,
+    hi: i128,
+    count: i128,
 }
 
-fn intersect(interval: &Interval, lo: Option<i128>, hi: Option<i128>) -> Option<Interval> {
-    let new_lo = match (interval.lo, lo) {
-        (Some(a), Some(b)) => Some(a.max(b)),
-        (a, None) => a,
-        (None, b) => b,
-    };
-    let new_hi = match (interval.hi, hi) {
-        (Some(a), Some(b)) => Some(a.min(b)),
-        (a, None) => a,
-        (None, b) => b,
-    };
+fn clip(segment: Segment, lo: i128, hi: i128) -> Option<Segment> {
+    let lo = segment.lo.max(lo);
+    let hi = segment.hi.min(hi);
 
-    if let (Some(l), Some(h)) = (new_lo, new_hi) {
-        if l > h {
-            return None;
-        }
-    }
-
-    Some(Interval {
-        lo: new_lo,
-        hi: new_hi,
-        sign: interval.sign,
-        offset: interval.offset,
-    })
+    (lo <= hi).then_some(Segment { lo, hi, ..segment })
 }
 
-fn split_interval(
-    interval: &Interval,
-    condition: &Condition,
-) -> (Option<Interval>, Option<Interval>) {
-    let s = interval.sign;
-    let b = interval.offset;
+fn split_segment(
+    segment: Segment,
+    condition: &Option<Condition>,
+) -> (Option<Segment>, Option<Segment>) {
     match condition {
-        Condition::LessThan(value) => {
+        None => (Some(segment), None),
+        Some(Condition::LessThan(value)) => {
             let v = *value as i128;
-
-            if s == 1 {
-                let bounds = v - b;
-                let yes = intersect(interval, None, Some(bounds - 1));
-                let no = intersect(interval, Some(bounds), None);
-
-                (yes, no)
-            } else {
-                let bounds = b - v;
-
-                let yes = intersect(interval, Some(bounds + 1), None);
-                let no = intersect(interval, None, Some(bounds));
-
-                (yes, no)
-            }
+            (
+                clip(segment, segment.lo, v - 1),
+                clip(segment, v, segment.hi),
+            )
         }
-        Condition::GreaterThan(value) => {
+        Some(Condition::GreaterThan(value)) => {
             let v = *value as i128;
-            if s == 1 {
-                let bounds = v - b;
-
-                let yes = intersect(interval, Some(bounds + 1), None);
-                let no = intersect(interval, None, Some(bounds));
-
-                (yes, no)
-            } else {
-                let bounds = b - v;
-                let yes = intersect(interval, None, Some(bounds - 1));
-                let no = intersect(interval, Some(bounds), None);
-
-                (yes, no)
-            }
+            (
+                clip(segment, v + 1, segment.hi),
+                clip(segment, segment.lo, v),
+            )
         }
     }
 }
 
-fn apply_operation(interval: &mut Interval, operation: &Operation) {
+fn apply_operation(segment: Segment, operation: &Operation) -> Segment {
+    let Segment { lo, hi, count } = segment;
+
     match operation {
         Operation::Add(value) => {
-            interval.offset += *value as i128;
+            let v = *value as i128;
+            Segment {
+                lo: lo + v,
+                hi: hi + v,
+                count,
+            }
         }
         Operation::SubtractFrom(value) => {
-            interval.sign = -interval.sign;
-            interval.offset = *value as i128 - interval.offset;
+            let v = *value as i128;
+            Segment {
+                lo: v - hi,
+                hi: v - lo,
+                count,
+            }
         }
     }
 }
 
-fn merge_intervals(mut intervals: Vec<Interval>) -> Vec<Interval> {
-    intervals.sort_by_key(|i| (i.sign, i.offset, i.lo));
+fn merge_segments(segments: &[Segment]) -> Vec<Segment> {
+    let mut events = Vec::with_capacity(segments.len() * 2);
 
-    let mut merged: Vec<Interval> = Vec::new();
+    for s in segments {
+        events.push((s.lo, s.count));
+        events.push((s.hi + 1, -s.count));
+    }
+    events.sort_unstable();
 
-    for interval in intervals {
-        if let Some(last) = merged.last_mut() {
-            if last.sign == interval.sign && last.offset == interval.offset {
-                let overlaps = match (last.hi, interval.lo) {
-                    (None, _) => true,
-                    (_, None) => true,
-                    (Some(hi), Some(lo)) => lo <= hi + 1,
-                };
+    let mut merged: Vec<Segment> = Vec::new();
+    let mut count = 0_i128;
 
-                if overlaps {
-                    last.hi = match (last.hi, interval.hi) {
-                        (None, _) | (_, None) => None,
-                        (Some(a), Some(b)) => Some(a.max(b)),
-                    };
+    for (i, &(position, delta)) in events.iter().enumerate() {
+        count = count.checked_add(delta).expect("count overflowed i128");
 
-                    continue;
-                }
-            }
+        let Some(&(next, _)) = events.get(i + 1) else {
+            break;
+        };
+
+        if next == position || count == 0 {
+            continue;
         }
 
-        merged.push(interval);
+        match merged.last_mut() {
+            Some(last) if last.hi + 1 == position && last.count == count => last.hi = next - 1,
+            _ => merged.push(Segment {
+                lo: position,
+                hi: next - 1,
+                count,
+            }),
+        }
     }
 
     merged
@@ -299,56 +276,29 @@ fn merge_intervals(mut intervals: Vec<Interval>) -> Vec<Interval> {
 fn part2(input: &str) -> i128 {
     let program = parse_program(input).unwrap();
 
-    let mut intervals = vec![Interval {
-        lo: None,
-        hi: None,
-        sign: 1,
-        offset: 0,
+    let mut segments = vec![Segment {
+        lo: -FAR,
+        hi: FAR,
+        count: 1,
     }];
 
     for instruction in &program {
-        let mut next_intervals = Vec::new();
+        let mut next = Vec::with_capacity(segments.len() + 2);
 
-        for interval in intervals {
-            match &instruction.condition {
-                None => {
-                    let mut interval = interval;
+        for &segment in &segments {
+            let (run, skip) = split_segment(segment, &instruction.condition);
 
-                    apply_operation(&mut interval, &instruction.operation);
-
-                    next_intervals.push(interval);
-                }
-                Some(condition) => {
-                    let (yes, no) = split_interval(&interval, condition);
-                    if let Some(mut interval) = yes {
-                        apply_operation(&mut interval, &instruction.operation);
-
-                        next_intervals.push(interval);
-                    }
-
-                    if let Some(interval) = no {
-                        next_intervals.push(interval);
-                    }
-                }
-            }
+            next.extend(run.map(|s| apply_operation(s, &instruction.operation)));
+            next.extend(skip);
         }
-        intervals = merge_intervals(next_intervals);
+
+        segments = merge_segments(&next);
     }
 
     let target = 2026_i128;
-    let mut count = 0_i128;
 
-    for interval in &intervals {
-        let original_id = interval.sign * (target - interval.offset);
-
-        let above_lower_bounds = interval.lo.is_none_or(|lo| original_id >= lo);
-
-        let below_upper_bounds = interval.hi.is_none_or(|hi| original_id <= hi);
-
-        if above_lower_bounds && below_upper_bounds {
-            count += 1;
-        }
-    }
-
-    count
+    segments
+        .iter()
+        .find(|s| s.lo <= target && target <= s.hi)
+        .map_or(0, |s| s.count)
 }
