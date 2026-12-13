@@ -1,6 +1,6 @@
 use std::{assert_eq, format, fs::read_to_string};
 
-pub fn run() {
+pub fn run(silence: bool) {
     let input = read_to_string("input-day11.txt").unwrap();
 
     {
@@ -20,7 +20,10 @@ pub fn run() {
         assert_eq!(part1(input), 2026);
     }
 
-    println!("Part 1: {}", part1(&input));
+    let res_part1 = part1(&input);
+    if !silence {
+        println!("Part 1: {}", res_part1);
+    }
 
     {
         let input = "acc = acc + 10";
@@ -35,7 +38,11 @@ pub fn run() {
         let input = "acc = 3000 - acc";
         assert_eq!(part2(input), 1);
     }
-    println!("Part 2: {}", part2(&input));
+
+    let res_part2 = part2(&input);
+    if !silence {
+        println!("Part 2: {}", res_part2);
+    }
 }
 #[derive(Debug)]
 enum Token {

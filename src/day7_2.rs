@@ -145,10 +145,6 @@ fn eliminate(row: &Equation, pivot_row: &Equation, pivot: usize) -> Equation {
     result
 }
 
-fn is_zero_equation(row: &Equation) -> bool {
-    row.coeffs.is_empty() && row.x.is_zero() && row.y.is_zero()
-}
-
 // Solve for one target location.
 fn solve_target(instructions: &[Instruction], target: &str) -> Result<(BigInt, BigInt), String> {
     let mut names = Vec::<String>::new();
@@ -299,18 +295,19 @@ fn solve_target(instructions: &[Instruction], target: &str) -> Result<(BigInt, B
     Ok((x, y))
 }
 
-pub fn run() {
+pub fn run(silence: bool) {
     let input = fs::read_to_string("input-day7.txt").expect("Could not read input.txt");
 
     let instructions = parse_input(&input);
 
-    match solve_target(&instructions, "X") {
-        Ok((x, y)) => {
-            println!("Part 2: {x},{y}");
-        }
+    let res_part2 = match solve_target(&instructions, "X") {
+        Ok((x, y)) => format!("{x},{y}"),
         Err(error) => {
             eprintln!("Could not solve Part 2: {error}");
             std::process::exit(1);
         }
+    };
+    if !silence {
+        println!("Part 2: {}", res_part2);
     }
 }

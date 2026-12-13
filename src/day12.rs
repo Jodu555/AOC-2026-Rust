@@ -1,10 +1,13 @@
 use std::collections::{BinaryHeap, HashMap, HashSet, VecDeque};
 use std::fs::read_to_string;
 
-pub fn run() {
+pub fn run(silence: bool) {
     let input = read_to_string("input-day12.txt").unwrap();
 
-    part1(&input);
+    let res_part1 = part1(&input);
+    if !silence {
+        println!("Part 1: {}", res_part1);
+    }
 
     //This Day does not have a part 2
 }
@@ -344,7 +347,7 @@ fn expand(room: &Room, rooms: &[Option<Room>], width: i64, height: i64) -> Room 
     }
 }
 
-pub fn part1(input: &str) {
+pub fn part1(input: &str) -> u64 {
     let input = input.replace("\r\n", "\n");
 
     let mut rooms: [Option<Room>; 256] = [const { None }; 256];
@@ -449,5 +452,5 @@ pub fn part1(input: &str) {
             }
         }
     }
-    println!("{min}");
+    min
 }

@@ -31,7 +31,7 @@ fn test_applying_button_variants() {
     assert_eq!(apply_button(8192, &Button::Multiply(2)), 8192);
 }
 
-pub fn run() {
+pub fn run(silence: bool) {
     let input = read_to_string("input-day5.txt").unwrap();
 
     //Testing parsing all button variants
@@ -42,11 +42,17 @@ pub fn run() {
 
     //Part 1
     assert_eq!(part1("[9] [*9] [/2] [1->9] [oct] [bksp]"), 4268);
-    println!("Part 1: {}", part1(&input));
+    let res_part1 = part1(&input);
+    if !silence {
+        println!("Part 1: {}", res_part1);
+    }
 
     //Part 2
     assert_eq!(part2("[9] [*9] [/2] [1->9] [oct] [bksp]"), 35332647);
-    println!("Part 2: {}", part2(&input));
+    let res_part2 = part2(&input);
+    if !silence {
+        println!("Part 2: {}", res_part2);
+    }
 }
 
 #[derive(PartialEq, Debug)]

@@ -15,14 +15,21 @@ const EXAMPLE: &str = "
 #....S#...#S#...#S#
 ###################";
 
-pub fn run() {
+pub fn run(silence: bool) {
     assert_eq!(part1(EXAMPLE), 28);
     assert_eq!(part2(EXAMPLE), 21);
 
     let input = read_to_string("input-day10.txt").unwrap();
 
-    println!("Part 1: {}", part1(&input));
-    println!("Part 2: {}", part2(&input));
+    let res_part1 = part1(&input);
+    if !silence {
+        println!("Part 1: {}", res_part1);
+    }
+
+    let res_part2 = part2(&input);
+    if !silence {
+        println!("Part 2: {}", res_part2);
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]

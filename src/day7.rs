@@ -5,10 +5,13 @@ use std::{
     matches,
 };
 
-pub fn run() {
+pub fn run(silence: bool) {
     let input = read_to_string("input-day7.txt").unwrap();
     //Part 1
-    part1(&input);
+    let res_part1 = part1(&input);
+    if !silence {
+        println!("{}", res_part1);
+    }
 }
 
 #[derive(Debug, Clone, PartialEq)]

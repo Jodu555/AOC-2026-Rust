@@ -2,11 +2,10 @@ use std::{
     assert_eq,
     collections::{HashMap, VecDeque},
     fs::read_to_string,
-    hash::Hash,
     panic,
 };
 
-pub fn run() {
+pub fn run(silence: bool) {
     let input = read_to_string("input-day6.txt").unwrap();
 
     assert_eq!(
@@ -23,10 +22,16 @@ pub fn run() {
     );
 
     //Part 1
-    println!("Part 1: {}", part1(&input));
+    let res_part1 = part1(&input);
+    if !silence {
+        println!("Part 1: {}", res_part1);
+    }
 
     //Part 2
-    println!("Part 2: {:?}", part2(&input));
+    let res_part2 = part2(&input);
+    if !silence {
+        println!("Part 2: {:?}", res_part2);
+    }
 }
 
 type Graph = HashMap<u32, Vec<u32>>;
@@ -101,7 +106,7 @@ fn part2(input: &str) -> (i64, i64) {
 
     let corners: Vec<u32> = graph
         .iter()
-        .filter(|(node, neighbors)| neighbors.len() == 2)
+        .filter(|(_, neighbors)| neighbors.len() == 2)
         .map(|(&node, _)| node)
         .collect();
 

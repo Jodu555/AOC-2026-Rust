@@ -1,6 +1,6 @@
 use std::{assert_eq, fs::read_to_string};
 
-pub fn run() {
+pub fn run(silence: bool) {
     let input = read_to_string("input-day8.txt").unwrap();
 
     let example_input = "Seed: abcde
@@ -17,11 +17,17 @@ Password length: 8";
         }
     );
     assert_eq!(part1(example_input), "dceacbed");
-    println!("Part 1: {}", part1(&input));
+    let res_part1 = part1(&input);
+    if !silence {
+        println!("Part 1: {}", res_part1);
+    }
 
     //Part 2
     assert_eq!(part2(example_input), "edebcaac");
-    println!("Part 2: {}", part2(&input));
+    let res_part2 = part2(&input);
+    if !silence {
+        println!("Part 2: {}", res_part2);
+    }
 }
 
 #[derive(Debug, PartialEq)]

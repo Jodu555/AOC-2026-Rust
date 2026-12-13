@@ -21,3 +21,41 @@ I really enjoyed the puzzles. Most of my difficulties came from me not being too
 Advent of Code is just a banger. Thank you to all who have worked hard for us to just have fun: the creator, Eric, and all the testers who make sure we don't get anything that makes us prematurely bald.
 
 Congrats to all of the participants. I enjoyed my stay.
+
+### P.S.
+
+I Just cleaned it all up a bit and finally improved the main function i will now post my timing in here. Just for reference.
+I DO NOT CLAIM that those times are fast and i am not trying to brag or impress with them. I am just keeping them here because some of these really are running slow.
+But without further adoo. Please behold the timing numbers when ran on my a bit older PC with a bunch of different stuff open. This is not scientific or anything but its
+somewhat comparable between my personal runs.
+
+```bash
+---- AOC 2026 Rust ----
+
+--- Day 1 ---
+Completed in: 2.886ms
+--- Day 2 ---
+Completed in: 428.300µs
+--- Day 3 ---
+Completed in: 1.008s
+--- Day 4 ---
+Completed in: 49.224ms
+--- Day 5 ---
+Completed in: 95.059ms
+--- Day 6 ---
+Completed in: 4.839s
+--- Day 7 ---
+Completed in: 1.936ms
+--- Day 7_2 ---
+Completed in: 19.536ms
+--- Day 8 ---
+Completed in: 342.600µs
+--- Day 9 ---
+Completed in: 81.606s
+--- Day 10 ---
+Completed in: 251.250s
+--- Day 11 ---
+Completed in: 9.134ms
+--- Day 12 ---
+Completed in: 372.476ms
+```

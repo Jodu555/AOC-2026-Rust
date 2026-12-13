@@ -1,6 +1,6 @@
 use std::assert_eq;
 
-pub fn run() {
+pub fn run(silence: bool) {
     let input = std::fs::read_to_string("input-day4.txt").unwrap();
 
     assert_eq!(part1("rgbrgbrgbr"), 3);
@@ -8,14 +8,20 @@ pub fn run() {
     assert_eq!(part1("??bg?v??"), 4);
     assert_eq!(part1("??b?????"), 1);
 
-    println!("Part 1: {}", part1(&input));
+    let res_part1 = part1(&input);
+    if !silence {
+        println!("Part 1: {}", res_part1);
+    }
 
     assert_eq!(
         part1("rro???g?g?????r???????g???yy?v?o???vb?g???y??v?or????r?o????????r??v?r"),
         16
     );
     let long_input = input.replace('\n', "").replace('\r', "");
-    println!("Part 2: {}", part1(&long_input));
+    let res_part2 = part1(&long_input);
+    if !silence {
+        println!("Part 2: {}", res_part2);
+    }
 }
 
 fn part1(input: &str) -> i32 {

@@ -1,30 +1,33 @@
 use core::panic;
-use std::{assert_eq, collections::VecDeque, dbg, fs::read_to_string, vec};
+use std::{assert_eq, collections::VecDeque, fs::read_to_string, vec};
 
-pub fn run() {
+pub fn run(silence: bool) {
     let input = read_to_string("input-day9.txt").unwrap();
 
-    // let small_example_pt1 = "\
-    // F-7
-    // |#|
-    // L-J";
+    let small_example_pt1 = "\
+F-7
+|#|
+L-J";
 
-    // let big_example_pt1 = "\
-    // ..........
-    // .|.F..|...
-    // ..|....-..
-    // ...L.F-..J
-    // L...#...-.
-    // .....-...|
-    // ..7#L..|..
-    // |.........
-    // ..||..-.-.
-    // ..........";
+    let big_example_pt1 = "\
+..........
+.|.F..|...
+..|....-..
+...L.F-..J
+L...#...-.
+.....-...|
+..7#L..|..
+|.........
+..||..-.-.
+..........";
 
-    // //Part 1
-    // assert_eq!(part1(&small_example_pt1), 50104);
-    // assert_eq!(part1(&big_example_pt1), 1853455);
-    // println!("Part 1: {}", part1(&input));
+    //Part 1
+    assert_eq!(part1(&small_example_pt1), 50104);
+    assert_eq!(part1(&big_example_pt1), 1853455);
+    let res_part1 = part1(&input);
+    if !silence {
+        println!("Part 1: {}", res_part1);
+    }
 
     let small_example_pt2 = "\
 F-7#F7
@@ -49,7 +52,10 @@ L...#...-.
     //Part 2
     assert_eq!(part2(&small_example_pt2), 662985);
     assert_eq!(part2(&big_example_pt2), 2663193);
-    println!("Part 2: {}", part2(&input));
+    let res_part2 = part2(&input);
+    if !silence {
+        println!("Part 2: {}", res_part2);
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -271,9 +277,7 @@ fn opposite(direction: Direction) -> Direction {
 
 fn part2(input: &str) -> i64 {
     let board = parse_input(&input);
-    // dbg!(&board);
-    let mut possibilities = initialize_possibilities(&board);
-    // dbg!(&possibilities);
+    let possibilities = initialize_possibilities(&board);
 
     let solution = search_one_loop(possibilities).expect("No valid one-loop solving found");
 

@@ -1,19 +1,25 @@
-use std::{assert_eq, dbg, fs::read_to_string, println};
+use std::{assert_eq, fs::read_to_string, println};
 
-pub fn run() {
+pub fn run(silence: bool) {
     let input = read_to_string("input-day2.txt").unwrap();
 
     assert_eq!(part1("obbvb"), 16);
     assert_eq!(part1("roygbv"), 11);
     assert_eq!(part1("vbgyor"), 30);
     assert_eq!(part1("vvvvvv"), 35);
-    println!("Part 1: {}", part1(&input));
+    let res_part1 = part1(&input);
+    if !silence {
+        println!("Part 1: {}", res_part1);
+    }
 
     assert_eq!(part2("rybryb"), 32);
     assert_eq!(part2("vrvbvg"), 33);
     assert_eq!(part2("groovyyoyo"), 55);
     assert_eq!(part2("roygbvroygbvroygbv"), 103);
-    println!("Part 2: {}", part2(&input));
+    let res_part2 = part2(&input);
+    if !silence {
+        println!("Part 2: {}", res_part2);
+    }
 }
 
 /**

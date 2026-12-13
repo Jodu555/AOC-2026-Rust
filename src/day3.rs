@@ -1,4 +1,4 @@
-use std::{collections::HashSet, dbg, fs::read_to_string, println};
+use std::{collections::HashSet, fs::read_to_string, println};
 
 fn test_part1() {
     assert_eq!(
@@ -185,15 +185,21 @@ fn test_part2() {
     );
 }
 
-pub fn run() {
+pub fn run(silence: bool) {
     let input = read_to_string("input-day3.txt").unwrap();
     //Part 1
     test_part1();
-    println!("Part 1: {}", part1(&input));
+    let res_part1 = part1(&input);
+    if !silence {
+        println!("Part 1: {}", res_part1);
+    }
 
     //Part 2
     test_part2();
-    println!("Part 2: {}", part2(&input));
+    let res_part2 = part2(&input);
+    if !silence {
+        println!("Part 2: {}", res_part2);
+    }
 }
 
 fn part2(input: &str) -> i32 {
