@@ -6,9 +6,9 @@ use std::{
 };
 
 pub fn run() {
-    let input = read_to_string("input.txt").unwrap();
+    let input = read_to_string("input-day7.txt").unwrap();
     //Part 1
-    part1_and_2(&input);
+    part1(&input);
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -149,7 +149,8 @@ fn resolve(
     Ok(coords)
 }
 
-fn find_dependents(target: &str, instructions: &HashMap<String, Instruction>) {
+//This Function was used to debug for part2 until i lost the plot and just scraped everything
+fn _find_dependents(target: &str, instructions: &HashMap<String, Instruction>) {
     let mut found = HashSet::new();
     let mut queue = vec![target.to_string()];
 
@@ -169,33 +170,13 @@ fn find_dependents(target: &str, instructions: &HashMap<String, Instruction>) {
     }
 }
 
-fn part1_and_2(input: &str) -> String {
-    println!("Input lines: {}", input.lines().count());
-    println!("Input bytes: {}", input.len());
-
+fn part1(input: &str) -> String {
     let instructions = parse_input(&input).unwrap();
 
-    find_dependents("VHMPWK", &instructions);
-    find_dependents("JKFRJW", &instructions);
+    let mut cache: HashMap<String, Coordinates> = HashMap::new();
+    let mut visiting: HashSet<String> = HashSet::new();
 
-    // let mut cache: HashMap<String, Coordinates> = HashMap::new();
-    // let mut visiting: HashSet<String> = HashSet::new();
+    let shovel = resolve("SHOVEL", &instructions, &mut cache, &mut visiting).unwrap();
 
-    // // dbg!(instructions);
-
-    // let shovel = resolve("SHOVEL", &instructions, &mut cache, &mut visiting).unwrap();
-
-    // cache.clear();
-    // visiting.clear();
-
-    // let x = resolve("X", &instructions, &mut cache, &mut visiting).unwrap();
-
-    // dbg!(shovel);
-    // dbg!(x);
-
-    // format!(
-    //     "Shovel coords: {}, {} \n X marks the spot: {}, {}",
-    //     shovel.0, shovel.1, x.0, x.1
-    // )
-    "".to_string()
+    format!("Part 1: {},{}", shovel.0, shovel.1)
 }

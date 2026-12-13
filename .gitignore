@@ -1,2 +1,4 @@
 /target
 input.txt
+input-day*.txt
+*.txt

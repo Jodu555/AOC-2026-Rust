@@ -1,9 +1,8 @@
-use std::cmp::Ordering;
 use std::collections::{BinaryHeap, HashMap, HashSet, VecDeque};
 use std::fs::read_to_string;
 
 pub fn run() {
-    let input = read_to_string("input.txt").unwrap();
+    let input = read_to_string("input-day12.txt").unwrap();
 
     part1(&input);
 

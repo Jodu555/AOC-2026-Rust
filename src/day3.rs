@@ -1,4 +1,4 @@
-use std::{collections::HashSet, fs::read_to_string, println};
+use std::{collections::HashSet, dbg, fs::read_to_string, println};
 
 fn test_part1() {
     assert_eq!(
@@ -186,15 +186,14 @@ fn test_part2() {
 }
 
 pub fn run() {
-    let input = read_to_string("input.txt").unwrap();
+    let input = read_to_string("input-day3.txt").unwrap();
     //Part 1
-    // test_part1();
-    // println!("Part 1: {}", part1(&input));
+    test_part1();
+    println!("Part 1: {}", part1(&input));
 
     //Part 2
-    // test_part2();
-    // println!("Part 2 Tests Passed!");
-    // println!("Part 2: {}", part2(&input));
+    test_part2();
+    println!("Part 2: {}", part2(&input));
 }
 
 fn part2(input: &str) -> i32 {
@@ -240,7 +239,11 @@ fn part2(input: &str) -> i32 {
 }
 
 fn part1(input: &str) -> i32 {
-    let grid: Vec<&[u8]> = input.lines().map(str::as_bytes).collect();
+    let grid: Vec<&[u8]> = input
+        .lines()
+        .map(|line| line.trim())
+        .map(str::as_bytes)
+        .collect();
 
     let height = grid.len();
     let width = grid[0].len();

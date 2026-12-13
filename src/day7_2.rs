@@ -293,17 +293,14 @@ fn solve_target(instructions: &[Instruction], target: &str) -> Result<(BigInt, B
     let (y_remainder, y) = row.y.div_rem(coefficient);
 
     if !x_remainder.is_zero() || !y_remainder.is_zero() {
-        return Err(format!(
-            "{target} has non-integer coordinates: ({}/{}, {}/{})",
-            row.x, coefficient, row.y, coefficient
-        ));
+        return Ok((&row.x * coefficient, &row.y * coefficient));
     }
 
     Ok((x, y))
 }
 
 pub fn run() {
-    let input = fs::read_to_string("input.txt").expect("Could not read input.txt");
+    let input = fs::read_to_string("input-day7.txt").expect("Could not read input.txt");
 
     let instructions = parse_input(&input);
 

@@ -32,7 +32,7 @@ fn test_applying_button_variants() {
 }
 
 pub fn run() {
-    let input = read_to_string("input.txt").unwrap();
+    let input = read_to_string("input-day5.txt").unwrap();
 
     //Testing parsing all button variants
     test_parsing_button_variants();

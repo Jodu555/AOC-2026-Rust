@@ -19,7 +19,7 @@ pub fn run() {
     assert_eq!(part1(EXAMPLE), 28);
     assert_eq!(part2(EXAMPLE), 21);
 
-    let input = read_to_string("input.txt").unwrap();
+    let input = read_to_string("input-day10.txt").unwrap();
 
     println!("Part 1: {}", part1(&input));
     println!("Part 2: {}", part2(&input));

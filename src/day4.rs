@@ -1,7 +1,7 @@
 use std::assert_eq;
 
 pub fn run() {
-    let input = std::fs::read_to_string("input.txt").unwrap();
+    let input = std::fs::read_to_string("input-day4.txt").unwrap();
 
     assert_eq!(part1("rgbrgbrgbr"), 3);
     assert_eq!(part1("o??v???y"), 5);

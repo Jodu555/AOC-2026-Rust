@@ -1,7 +1,14 @@
-use std::{collections::HashMap, fs::read_to_string};
+use std::{collections::HashMap, fs::read_to_string, println};
 
 pub fn run() {
-    let input = read_to_string("input.txt").unwrap();
+    let input = read_to_string("input-day1.txt").unwrap();
+
+    println!("Part 1: {}", part1(&input));
+
+    println!("Part 2: {}", part2(&input));
+}
+
+fn parse_most_common_ids(input: &str) -> Vec<(&str, i32)> {
     let lines = input.lines();
 
     let mut map = HashMap::new();
@@ -15,21 +22,33 @@ pub fn run() {
         }
     }
 
-    let mut sorted_map = map.iter().collect::<Vec<_>>();
-    sorted_map.sort_by(|a, b| b.1.cmp(a.1));
+    let mut sorted_map = map.into_iter().collect::<Vec<_>>();
+    sorted_map.sort_by(|a, b| b.1.cmp(&a.1));
 
-    // first3 for part1 and last3 for part2
+    sorted_map
+}
 
-    let _first3 = sorted_map.iter().take(3).collect::<Vec<_>>();
-    let last3 = sorted_map.iter().rev().take(3).collect::<Vec<_>>();
+fn part1(input: &str) -> i128 {
+    let most_common = parse_most_common_ids(input);
 
-    let mut count = 1;
+    let first3 = most_common.iter().take(3).collect::<Vec<_>>();
 
-    // first3 for part1 and last3 for part2
-    for (value, _) in last3.iter() {
-        let value = value.parse::<i32>().unwrap();
-        count *= value;
-    }
+    let result = first3.iter().fold(1, |acc, element| {
+        let value: i128 = element.0.parse().unwrap();
+        acc as i128 * value
+    });
 
-    dbg!(count);
+    result
+}
+
+fn part2(input: &str) -> i128 {
+    let most_common = parse_most_common_ids(input);
+    let last3 = most_common.iter().rev().take(3).collect::<Vec<_>>();
+
+    let result = last3.iter().fold(1, |acc, element| {
+        let value: i128 = element.0.parse().unwrap();
+        acc as i128 * value
+    });
+
+    result
 }

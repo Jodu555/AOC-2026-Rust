@@ -1,7 +1,7 @@
 use std::{assert_eq, fs::read_to_string};
 
 pub fn run() {
-    let input = read_to_string("input.txt").unwrap();
+    let input = read_to_string("input-day8.txt").unwrap();
 
     let example_input = "Seed: abcde
 Password start: 60
@@ -74,8 +74,6 @@ fn solve(chars: &mut Vec<char>, step: usize, required_length: usize) {
 
 fn part1(input: &str) -> String {
     let search = parse_input(&input);
-
-    dbg!(&search);
 
     let required_length = search.password_start - 1 + search.password_length;
 

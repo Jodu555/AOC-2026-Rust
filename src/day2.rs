@@ -1,7 +1,7 @@
 use std::{assert_eq, dbg, fs::read_to_string, println};
 
 pub fn run() {
-    let input = read_to_string("input.txt").unwrap();
+    let input = read_to_string("input-day2.txt").unwrap();
 
     assert_eq!(part1("obbvb"), 16);
     assert_eq!(part1("roygbv"), 11);
@@ -36,17 +36,10 @@ fn color_to_number(letter: char) -> i32 {
 }
 
 fn part2(input: &str) -> i32 {
-    println!("-----------------------------------------------");
-    println!("-----------------------------------------------");
-    println!("-----------------------------------------------");
-    println!("Input: {}", input);
-
     let mut counts = [0; 6];
     for letter in input.chars() {
         counts[color_to_number(letter) as usize - 1] += 1;
     }
-
-    dbg!(&counts);
 
     let mut position: i32 = 1;
     while counts.iter().sum::<i32>() > 0 {
@@ -72,18 +65,12 @@ fn part2(input: &str) -> i32 {
         }
         counts[best_color as usize - 1] -= 1;
         position += best_distance;
-
-        dbg!(current, best_color, best_distance, position, counts);
     }
 
     position - 1
 }
 
 fn part1(input: &str) -> i32 {
-    println!("-----------------------------------------------");
-    println!("-----------------------------------------------");
-    println!("-----------------------------------------------");
-    println!("Input: {}", input);
     let letters = input
         .split("")
         .filter(|x| x.len() > 0)
@@ -91,7 +78,6 @@ fn part1(input: &str) -> i32 {
 
     let mut position: i32 = 1;
     for mut letter in letters.iter() {
-        println!("----------");
         letter = &letter;
         let target = match letter {
             &"r" => 1,
@@ -111,7 +97,6 @@ fn part1(input: &str) -> i32 {
             distance = 6;
         }
 
-        dbg!(position, letter, target, current, distance);
         position += distance;
     }
 

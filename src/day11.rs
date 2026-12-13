@@ -1,7 +1,7 @@
 use std::{assert_eq, format, fs::read_to_string};
 
 pub fn run() {
-    let input = read_to_string("input.txt").unwrap();
+    let input = read_to_string("input-day11.txt").unwrap();
 
     {
         let tokens = tokenize("acc = acc + -3 if acc < 100").unwrap();

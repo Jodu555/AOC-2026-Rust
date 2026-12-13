@@ -2,7 +2,7 @@ use core::panic;
 use std::{assert_eq, collections::VecDeque, dbg, fs::read_to_string, vec};
 
 pub fn run() {
-    let input = read_to_string("input.txt").unwrap();
+    let input = read_to_string("input-day9.txt").unwrap();
 
     // let small_example_pt1 = "\
     // F-7

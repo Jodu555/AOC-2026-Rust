@@ -7,7 +7,7 @@ use std::{
 };
 
 pub fn run() {
-    let input = read_to_string("input.txt").unwrap();
+    let input = read_to_string("input-day6.txt").unwrap();
 
     assert_eq!(
         part1(
